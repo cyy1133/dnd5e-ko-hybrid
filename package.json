@@ -1,6 +1,7 @@
 {
   "name": "dnd5e-ko-hybrid",
   "version": "0.1.44",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "dependencies": {
     "jsdom": "^27.4.0",
