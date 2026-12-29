@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright-core";
+import { createWorldLogin } from "./foundry-connection.mjs";
+
+const joinWorld = createWorldLogin();
 
 const MODULE_ID = "dnd5e-ko-hybrid";
-const WORLD_URL = "http://codeparrotyard.com:30000/game";
-const USER_ID = "c3261v0zy76F6y8c"; // 징코DM
-const PASSWORD = "1133";
 const CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const OUTPUT_DIR = path.resolve("tmp/live-verify");
 
@@ -38,19 +38,7 @@ const screenshot = async (page, name, options = {}) => {
 };
 
 const login = async (page) => {
-  await page.goto(WORLD_URL, { waitUntil: "domcontentloaded" });
-  if (page.url().includes("/join")) {
-    await page.waitForSelector("select[name='userid']");
-    await page.evaluate((userid) => {
-      const select = document.querySelector("select[name='userid']");
-      select.value = userid;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    }, USER_ID);
-    await page.fill("input[name='password']", PASSWORD);
-    await page.click("button[name='join']");
-  }
-
-  await page.waitForFunction(() => globalThis.game?.ready === true, null, { timeout: 120000 });
+  await joinWorld(page);
   await page.waitForTimeout(4000);
   try {
     await page.waitForFunction((moduleId) => !!game.modules.get(moduleId)?.api?.store, MODULE_ID, { timeout: 120000 });

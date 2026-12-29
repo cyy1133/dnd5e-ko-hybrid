@@ -1,11 +1,15 @@
 import fs from "fs/promises";
 import path from "path";
 import { chromium } from "playwright-core";
+import { worldUrl, checkOrigin } from "./foundry-connection.mjs";
+
+const url = worldUrl();
+delete process.env.FVTT_PASSWORD;
+delete process.env.FVTT_USER_ID;
 
 const EDGE_PATH = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const PROFILE_PATH = "A:\\temp\\edge-fvtt-profile";
 const OUTPUT_DIR = "A:\\TRPG\\Compendium Translator\\tmp";
-const GAME_URL = "http://codeparrotyard.com:30000/game";
 
 const ensureDir = async (dir) => {
   await fs.mkdir(dir, { recursive: true });
@@ -22,7 +26,8 @@ const main = async () => {
 
   try {
     const page = context.pages()[0] ?? await context.newPage();
-    await page.goto(GAME_URL, { waitUntil: "domcontentloaded", timeout: 120000 });
+    await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: 120000 });
+    checkOrigin(page, url);
     try {
       await page.waitForFunction(
         () => typeof game !== "undefined" && !!game.user?.name && !!globalThis.dnd5eKoHybrid?.exportTemplates,
@@ -32,15 +37,11 @@ const main = async () => {
       await page.waitForTimeout(5000);
     }
 
+    checkOrigin(page, url);
     const loginState = await page.evaluate(() => {
       const hasGame = typeof game !== "undefined";
       return {
-        url: location.href,
-        title: document.title,
-        bodyText: document.body?.innerText?.slice(0, 500) ?? "",
         hasGame,
-        worldTitle: hasGame ? game.world?.title ?? null : null,
-        userName: hasGame ? game.user?.name ?? null : null,
         moduleVersion: hasGame ? game.modules.get("dnd5e-ko-hybrid")?.version ?? null : null,
         moduleActive: hasGame ? game.modules.get("dnd5e-ko-hybrid")?.active ?? null : null,
         hasApi: hasGame ? !!game.modules.get("dnd5e-ko-hybrid")?.api : false,

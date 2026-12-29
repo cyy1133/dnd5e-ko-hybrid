@@ -9,3 +9,8 @@ node_modules/
 tmp/
 .playwright-mcp/
 dnd5e-ko-hybrid-template-*.json
+
+# Local credentials and generated deployment files
+.env
+.env.*
+release/

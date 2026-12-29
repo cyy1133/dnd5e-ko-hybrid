@@ -128,3 +128,16 @@ await dnd5eKoHybrid.downloadTemplates({
 - 더 넓은 `dnd5e.rules` 페이지 번역 커버리지
 - 실제 월드 데이터용 대량 번역 JSON 생성/동기화 파이프라인
 - 시트별 선택자 보강과 렌더링 커버리지 확대
+
+## 운영 스크립트 설정
+
+모듈 설치와 일반 사용에는 서버 접속 설정이 필요하지 않습니다.
+운영 스크립트는 실행할 때만 다음 환경 변수를 읽습니다.
+
+- `FVTT_WORLD_URL`에 신뢰하는 월드의 HTTPS 게임 주소를 지정합니다. 이 PC에서 실행 중인 서버는 `http://127.0.0.1:30000/game`처럼 루프백 주소도 사용할 수 있습니다.
+- `deploy-live-module.mjs`, `install-world-hotfix.mjs`, `live-verify.mjs`는 `FVTT_USER_ID`와 `FVTT_PASSWORD`도 필요합니다.
+- `remote-extract.mjs`는 기존 브라우저 프로필의 로그인 세션을 사용합니다.
+
+비밀번호는 비밀 관리 도구를 통해 실행할 프로세스에만 전달하세요. 소스, 명령 기록, 배포 ZIP에 저장하지 마세요.
+실제 서버에 노출된 적이 있는 비밀번호는 교체한 뒤 사용하세요.
+배포 파일에서 운영용 `.mjs` 스크립트와 `.env` 파일은 제외하세요.
